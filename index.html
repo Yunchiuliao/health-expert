@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Expert - 您的 AI 健康管理專家</title>
+    <meta name="description" content="上傳 InBody 圖表，獲取專業的 AI 健康分析、飲食建議與運動菜單。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2canvas for PNG export -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <!-- Tesseract.js for OCR -->
+    <script src="https://unpkg.com/tesseract.js@4.1.1/dist/tesseract.min.js"></script>
+</head>
+
+<body class="dark-theme">
+    <nav class="glass-nav">
+        <div class="container">
+            <div class="logo">
+                <i data-lucide="activity" class="logo-icon"></i>
+                <span>Health Expert</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">功能</a>
+                <a href="#upload" class="btn-primary">立即開始</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="gradient-text">掌握數據，<br>重塑健康人生</h1>
+                    <p>透過 AI 深度解析您的 InBody 數據，提供量身打造的飲食與運動方案。</p>
+                    <div class="hero-actions">
+                        <a href="#upload" class="btn-large">
+                            <i data-lucide="upload-cloud"></i> 上傳專屬圖表
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="glass-card blob-background hero-img-container">
+                        <img src="assets/hero.png" alt="Health Tech Visual" class="hero-img">
+                        <div class="stats-overlay">
+                            <div class="stat-item">
+                                <span class="label">體重</span>
+                                <span class="value">65.2 <small>kg</small></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section id="upload" class="upload-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>開始您的健康分析</h2>
+                    <p>請上傳您的 InBody 報告截圖或 PDF</p>
+                </div>
+
+                <div class="upload-container" id="dropZone">
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    <div class="upload-box glass-card">
+                        <i data-lucide="image-plus" class="upload-icon"></i>
+                        <p>點擊或拖放檔案至此</p>
+                        <span>支援 JPG, PNG 格式</span>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <button id="manualInputBtn" class="btn-secondary">
+                        <i data-lucide="edit"></i> 跳過辨識，直接手動輸入
+                    </button>
+                </div>
+
+                <div id="parsingLoader" class="loader-container hidden">
+                    <div class="spinner"></div>
+                    <p>AI 正在解析您的數據...</p>
+                    <button id="skipBtn" class="btn-secondary" style="margin-top: 1rem; font-size: 0.9rem;">
+                        <i data-lucide="skip-forward"></i> 跳過並手動輸入
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Result Section (Initial Hidden) -->
+        <section id="results" class="results-section hidden">
+            <div class="container" id="captureArea">
+                <div class="results-header">
+                    <div class="user-badge">
+                        <i data-lucide="user"></i>
+                        <span>專屬分析報告</span>
+                    </div>
+                    <h2 class="section-title">分析結果與建議</h2>
+                </div>
+
+                <div class="results-grid">
+                    <!-- Uploaded Image Preview -->
+                    <div class="card glass-card image-preview-card" id="imagePreviewCard" style="display: none;">
+                        <h3><i data-lucide="image"></i> 您上傳的報告</h3>
+                        <div class="image-preview-container">
+                            <img id="uploadedImagePreview" src="" alt="InBody Report"
+                                style="max-width: 100%; border-radius: 8px;">
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem;">請參照左邊圖片輸入數據</p>
+                    </div>
+
+                    <!-- Data Overview -->
+                    <div class="card glass-card data-card">
+                        <h3><i data-lucide="bar-chart-3"></i> 數據概覽</h3>
+                        <div class="data-items" id="dataSummary">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Overall Advice -->
+                    <div class="card glass-card advice-card">
+                        <h3><i data-lucide="sparkles"></i> 專業建議</h3>
+                        <p id="overallAdvice">根據您的數據，建議增加蛋白質攝取並提升重訓強度...</p>
+                    </div>
+
+                    <!-- Diet Plan -->
+                    <div class="card glass-card diet-card">
+                        <h3><i data-lucide="utensils"></i> 一週飲食方案</h3>
+                        <div class="plan-list" id="dietPlan">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Workout Plan -->
+                    <div class="card glass-card workout-card">
+                        <h3><i data-lucide="dumbbell"></i> 一週運動菜單</h3>
+                        <div class="plan-list" id="workoutPlan">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-footer">
+                <button class="btn-secondary" id="downloadBtn">
+                    <i data-lucide="download"></i> 下載建議報告 (PNG)
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p>&copy; 2024 Health Expert. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
